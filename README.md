@@ -13,6 +13,7 @@ Sample chats. The colors come from your DMS theme.
 ## What it does
 
 - **Knows your desktop.** Each chat starts with a short guide to DMS and your compositor, plus facts read from your computer: distro, terminal, config files and so on.
+- **Reads one folder, which you choose.** Nothing is sent until you pick it. Outside that folder, agents are expected to ask first.
 - **Asks before changes.** When the agent requests permission, you see the exact command or edit with Allow and Deny buttons.
 - **Remembers.** Notes on what was changed, why, and what's unfinished carry over between chats and agents.
 - **Suggestions from your system.** An empty chat offers things that are true right now, like a failed service or an unused shortcut. These are local, read-only checks that use no tokens.
@@ -42,7 +43,7 @@ dms restart
 
 If your DMS uses `~/.config/DankMaterialShell`, use its `plugins` folder instead. The folder has to be named `desktopChat`.
 
-Then turn on Desktop Chat in Settings → Plugins and add it to your bar.
+Then turn on Desktop Chat in Settings → Plugins and add it to your bar. The first time you open it, choose the folder agents may read. For help with your desktop, that's your compositor's settings, such as `~/.config/hypr`. Your whole home folder isn't accepted.
 
 To update, run `git pull` in that folder, then `dms restart`.
 
@@ -52,7 +53,8 @@ It's new and has only been tested on Hyprland with an Arch-based system. The gui
 
 - **Allowed actions run as you**, with your full user permissions. Read the card first.
 - **Agents set their own rules.** The chat can only show a card when the agent asks for one, and some run commands without asking.
-- **Agents can read your home folder without asking.** What they read goes to their provider.
+- **Agents read your chosen folder without asking**, and what they read goes to their provider, so avoid folders with passwords or keys. This isn't a sandbox: for files outside it, the agent's own permission rules decide whether you're asked.
+- **Every chat also sends** a short description of your computer (such as distro, terminal and compositor), this chat's own list of notes, and anything you attach.
 - **Chats and notes are plain text** in `~/.desktop-memory/`, until you delete them. Settings shows their size and can clear them. The agents also keep their own history.
 
 ## Files

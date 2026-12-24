@@ -2,7 +2,7 @@
   "id": "desktopChat",
   "name": "Desktop Chat",
   "description": "Bar button that drops down a chat with your coding agent, which already knows this desktop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "j-cardell",
   "icon": "smart_toy",
   "type": "widget",

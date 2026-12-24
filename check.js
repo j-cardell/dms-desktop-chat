@@ -71,4 +71,9 @@ for (const w of [["zenity", "sudo: update"], ["org.hyprland.hyprpolkitagent", ""
     assert(isPasswordPrompt(...w), w[0]);
 for (const w of [["some-browser", "Authentication Required - zenity"], ["org.quickshell", "Desktop Chat"], [undefined, undefined]])
     assert(!isPasswordPrompt(...w), String(w[0]));
+const { readableFolder } = require("./chat.js");
+for (const bad of ["", undefined, "/", "/home", "/home/me", "/home/me/", "/home/me/x/..", "/home/me/.", "relative"])
+    assert.equal(readableFolder(bad, "/home/me"), "", String(bad));
+for (const good of ["/home/me/.config/hypr", "/home/me2", "/etc", "/home/me/a b, (c)"])
+    assert.equal(readableFolder(good + "/", "/home/me"), good);
 console.log("ok");

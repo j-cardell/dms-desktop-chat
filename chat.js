@@ -149,6 +149,14 @@ function handoffs(provider) {
     return out;
 }
 
+// The folder setting, or "" when it is unset or too broad: the home folder and everything above it.
+function readableFolder(path, home) {
+    const clean = String(path || "").replace(/^file:\/\//, "").replace(/\/+$/, "");
+    if (!clean.startsWith("/") || /\/\.{1,2}(\/|$)/.test(clean) || (home + "/").startsWith(clean + "/"))
+        return "";
+    return clean;
+}
+
 // Windows that ask for a password: sudo helpers, keyrings, polkit agents and the shell's own.
 function isPasswordPrompt(appId, title) {
     return /askpass|polkit|pinentry|gcr-prompter|zenity|kdialog/i.test(appId || "")
@@ -156,4 +164,4 @@ function isPasswordPrompt(appId, title) {
 }
 
 if (typeof module !== "undefined")
-    module.exports = { describeAcp, customProviders, safeMarkdown, describeInput, toolSummary, pastedPaths, droppedPaths, withAttachments, isImage, transcript, handoffs, isPasswordPrompt, AGENTS };
+    module.exports = { describeAcp, customProviders, safeMarkdown, describeInput, toolSummary, pastedPaths, droppedPaths, withAttachments, isImage, transcript, handoffs, isPasswordPrompt, readableFolder, AGENTS };

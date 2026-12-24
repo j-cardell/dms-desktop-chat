@@ -68,6 +68,22 @@ PluginComponent {
         }
     }
 
+    // The drop-down is drawn above every window, so it closes while a folder is chosen.
+    property bool _choosing: false
+    function chooseFolder() {
+        _choosing = interactionActive;
+        closePopout();
+        ChatService.chooseFolder();
+    }
+    Connections {
+        target: ChatService
+        function onFolderChosen() {
+            if (root._choosing)
+                root.showChat();
+            root._choosing = false;
+        }
+    }
+
     // Holding a dragged file over the bar button opens the chat to drop it on.
     DropArea {
         anchors.fill: parent
@@ -531,7 +547,7 @@ PluginComponent {
                     anchors.right: parent.right
                     anchors.bottom: attachmentRow.top
                     anchors.bottomMargin: Theme.spacingL
-                    visible: ChatService.messages.count === 0
+                    visible: ChatService.messages.count === 0 || !ChatService.readFolder
                     spacing: Theme.spacingXS
 
                     AgentShape {
@@ -544,14 +560,15 @@ PluginComponent {
                     StyledText {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: popout.starters?.title ?? "What should we change?"
+                        text: !ChatService.readFolder ? "Which folder can I read?" : popout.starters?.title ?? "What should we change?"
                         font.pixelSize: Theme.fontSizeXXLarge
                         font.weight: Font.DemiBold
                         color: Theme.surfaceText
                     }
                     StyledText {
                         width: parent.width
-                        text: popout.starters?.status || " "
+                        text: ChatService.readFolder ? popout.starters?.status || " "
+                            : "Agents can read everything in it without asking, and what they read goes to their provider. Outside it, they should ask first.\n\nFor help with your desktop, choose your compositor's settings, such as ~/.config/hypr or ~/.config/niri. Avoid folders with passwords or keys."
                         wrapMode: Text.WordWrap
                         font.pixelSize: Theme.fontSizeMedium
                         color: Theme.surfaceVariantText
@@ -561,9 +578,24 @@ PluginComponent {
                         height: Theme.spacingM
                     }
 
+                    StyledText {
+                        width: parent.width
+                        visible: !ChatService.readFolder && ChatService.folderError !== ""
+                        text: ChatService.folderError
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: Theme.fontSizeMedium
+                        color: Theme.error
+                    }
+                    DButton {
+                        visible: !ChatService.readFolder
+                        text: "Choose a folder"
+                        iconName: "folder_open"
+                        onClicked: root.chooseFolder()
+                    }
+
                     Repeater {
                         id: starterRows
-                        model: popout.starters?.items ?? []
+                        model: ChatService.readFolder ? popout.starters?.items ?? [] : []
 
                         StyledRect {
                             id: suggestion
@@ -648,7 +680,7 @@ PluginComponent {
                     anchors.bottomMargin: Theme.spacingM
                     clip: true
                     // Even empty, it would take clicks meant for the suggestions under it.
-                    visible: ChatService.messages.count > 0
+                    visible: ChatService.messages.count > 0 && ChatService.readFolder !== ""
                     model: ChatService.messages
                     onMovementEnded: stick = atYEnd
                     onContentHeightChanged: if (stick) Qt.callLater(positionViewAtEnd)
@@ -1088,7 +1120,7 @@ PluginComponent {
 
                             StyledText {
                                 visible: !input.text
-                                text: "Message " + root.agentName
+                                text: ChatService.readFolder ? "Message " + root.agentName : "Choose a folder first"
                                 color: Theme.surfaceVariantText
                                 font.pixelSize: Theme.fontSizeMedium
                             }
@@ -1097,7 +1129,7 @@ PluginComponent {
 
                     DActionButton {
                         id: sendButton
-                        readonly property bool ready: ChatService.busy || input.text.trim() !== "" || ChatService.attachments.length > 0
+                        readonly property bool ready: ChatService.busy || ChatService.readFolder !== "" && (input.text.trim() !== "" || ChatService.attachments.length > 0)
 
                         anchors.right: parent.right
                         anchors.rightMargin: Theme.spacingS

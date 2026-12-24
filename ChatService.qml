@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Services
+import qs.DCommon.FileBrowser
 import "chat.js" as Chat
 
 // One conversation shared by the widget on every monitor.
@@ -15,6 +16,10 @@ Singleton {
     // Agents run here, which keeps their sessions apart from the ones started in the home folder.
     readonly property string folder: home + "/.desktop-memory"
     readonly property string pluginDir: Qt.resolvedUrl(".").toString().replace("file://", "").replace(/\/$/, "")
+    // The one folder agents may read without asking. Nothing is sent until the user has chosen it.
+    property string readFolder: ""
+    property string _startedWith: ""
+    signal folderChosen
     property alias messages: messageModel
     // Programs and desktop apps found on this computer; null until that is known.
     property var installed: null
@@ -51,6 +56,7 @@ Singleton {
     }
 
     Component.onCompleted: {
+        _readFolder();
         _readProviders();
         const saved = PluginService.loadPluginState("desktopChat", "backend", "claude");
         provider = providers.find(p => p.id === saved) ?? Chat.AGENTS[0];
@@ -62,9 +68,42 @@ Singleton {
         function onPluginDataChanged(id) {
             if (id !== "desktopChat")
                 return;
+            root._readFolder();
             root._readProviders();
             root._syncProvider();
         }
+    }
+
+    LazyLoader {
+        id: picker
+        active: false
+
+        FileBrowserModal {
+            browserTitle: "Choose the folder agents can read"
+            mode: "openFolder"
+            showHiddenFiles: true
+            startPath: root.readFolder || root.home
+            onAccepted: paths => {
+                root.folderError = Chat.readableFolder(paths[0], root.home) ? "" : "That covers your whole home folder. Choose a folder inside it.";
+                if (!root.folderError)
+                    PluginService.savePluginData("desktopChat", "folder", Chat.readableFolder(paths[0], root.home));
+            }
+            onDialogClosed: root.folderChosen()
+        }
+    }
+    property string folderError: ""
+
+    function chooseFolder() {
+        picker.active = true;
+        picker.item?.open();
+    }
+
+    function _readFolder() {
+        const now = Chat.readableFolder(PluginService.loadPluginData("desktopChat", "folder", ""), home);
+        if (now === readFolder)
+            return;
+        readFolder = now;
+        facts.running = true;
     }
 
     function _readProviders() {
@@ -144,7 +183,8 @@ Singleton {
     // What every agent is told at the start: the guide, then the memory index as it is now.
     function _background() {
         memoryIndex.reload();
-        return guide.text() + "\n\n" + facts.text + "\n\n# Memory index (contents of ~/.desktop-memory/index.md)\n\n" + (memoryIndex.text() || "No memories yet.");
+        return guide.text() + "\n\n" + facts.text + "\n\n# Files you may read\n\nThe user chose `" + readFolder + "` as the folder you may read freely, along with `~/.desktop-memory`. For anything else, open only the file you need and say why; they are asked each time. If they say no, do not look for another way to read it."
+            + "\n\n# Memory index (contents of ~/.desktop-memory/index.md)\n\n" + (memoryIndex.text() || "No memories yet.");
     }
 
     function _flush() {
@@ -180,8 +220,11 @@ Singleton {
 
     function send(typed) {
         const text = Chat.withAttachments(typed.trim(), attachments);
-        if (busy || !text)
+        if (busy || !text || !readFolder)
             return false;
+        // The agent is told its folder when it starts.
+        if (proc.running && _startedWith !== readFolder)
+            _stop();
         attachments = [];
         idle.stop();
         _add("user", text);
@@ -204,10 +247,12 @@ Singleton {
         _lastStderr = "";
         _needsGuide = false;
         _calls = {};
+        _startedWith = readFolder;
         const args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
             "--permission-prompt-tool", "stdio", "--permission-mode", "manual",
             "--strict-mcp-config", "--disallowedTools", "AskUserQuestion",
-            "--allowedTools", "Edit(~/.desktop-memory/index.md)", "Edit(~/.desktop-memory/topics/**)", "Read(~/**)",
+            "--allowedTools", "Edit(~/.desktop-memory/index.md)", "Edit(~/.desktop-memory/topics/**)", "Read(~/.cache/desktopChat/**)",
+            "--add-dir", readFolder,
             "--append-system-prompt", _background()];
         if (sessionId)
             args.push("--resume", sessionId);
@@ -362,9 +407,9 @@ Singleton {
             if (backend === "agy")
                 params._meta = { antigravity: { systemPrompt: { append: _background() } } };
             const can = o.result.agentCapabilities ?? {};
-            // Reading the rest of the home folder should not need a card each time.
+            // Reading there should not need a card each time.
             if (can.sessionCapabilities?.additionalDirectories)
-                params.additionalDirectories = [home];
+                params.additionalDirectories = [readFolder];
             const reopen = can.sessionCapabilities?.resume ? "session/resume" : can.loadSession ? "session/load" : "";
             if (sessionId && !reopen) {
                 sessionId = "";
@@ -443,7 +488,7 @@ Singleton {
         id: facts
         property string text: ""
         running: true
-        command: ["bash", root.pluginDir + "/facts.sh"]
+        command: ["bash", root.pluginDir + "/facts.sh", root.readFolder]
         stdout: StdioCollector {
             onStreamFinished: facts.text = text
         }

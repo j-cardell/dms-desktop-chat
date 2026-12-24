@@ -9,6 +9,41 @@ import "chat.js" as Chat
 PluginSettings {
     pluginId: "desktopChat"
 
+    Column {
+        width: parent.width
+        spacing: Theme.spacingS
+
+        StyledText {
+            text: "Folder agents can read"
+            font.pixelSize: Theme.fontSizeMedium
+            font.weight: Font.Medium
+            color: Theme.surfaceText
+        }
+        StyledText {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.surfaceVariantText
+            text: (ChatService.readFolder || "Not chosen yet. The chat stays off until you choose one.")
+                + "\n\nAgents can read everything in it without asking, and what they read goes to their provider. Outside it, they should ask first, but each agent applies its own rules."
+        }
+        StyledText {
+            width: parent.width
+            visible: text !== ""
+            wrapMode: Text.WordWrap
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.error
+            text: ChatService.folderError
+        }
+        DButton {
+            text: ChatService.readFolder ? "Change folder" : "Choose a folder"
+            iconName: "folder_open"
+            variant: "tonal"
+            onClicked: ChatService.chooseFolder()
+        }
+    }
+
     SelectionSetting {
         settingKey: "freshHours"
         label: "Start a fresh chat after"
