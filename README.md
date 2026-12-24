@@ -4,6 +4,12 @@ A chat with your coding agent, one click away in the [Dux Shell](https://github.
 
 It's a front end for agents you already have installed and signed in to, such as Claude Code. It doesn't include a model or an API key.
 
+| An empty chat suggests things to ask | It shows you a change before making it |
+|---|---|
+| ![An empty chat with suggestions such as "Super+G does nothing yet. What should I put on it?"](docs/suggestions.png) | ![A sample chat adding a keyboard shortcut, with the exact edit and Allow and Deny buttons](docs/approval.png) |
+
+Sample chats. The colors come from your DMS theme.
+
 ## What it does
 
 - **Knows your desktop.** Each chat starts with a short guide to DMS and your compositor, plus facts read from your computer: distro, terminal, config files and so on.
@@ -29,13 +35,16 @@ Codex, Pi, MiniMax and Amp need a small adapter; the settings page says which. Y
 
 You need DMS 2.2 or newer, `jq`, `wl-clipboard`, and at least one agent that you've signed in to from a terminal.
 
-Put this folder, or a link to it, in the DMS plugins folder under the name `desktopChat`:
-
 ```sh
-ln -s "$PWD" ~/.config/dms/plugins/desktopChat
+git clone https://github.com/j-cardell/dms-desktop-chat ~/.config/dms/plugins/desktopChat
+dms restart
 ```
 
-If your DMS uses `~/.config/DankMaterialShell`, use its `plugins` folder instead. Then run `dms restart`, turn on Desktop Chat in Settings → Plugins, and add it to your bar.
+If your DMS uses `~/.config/DankMaterialShell`, use its `plugins` folder instead. The folder has to be named `desktopChat`.
+
+Then turn on Desktop Chat in Settings → Plugins and add it to your bar.
+
+To update, run `git pull` in that folder, then `dms restart`.
 
 It's new and has only been tested on Hyprland with an Arch-based system. The guide covers niri too, but that's untested. Update and leftover-package suggestions need `pacman`; without it they're skipped.
 
