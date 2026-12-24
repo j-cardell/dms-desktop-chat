@@ -1,0 +1,13 @@
+{
+    "id": "desktopChat",
+    "name": "Desktop Chat",
+    "capabilities": ["dankbar-widget", "ai"],
+    "category": "utilities",
+    "repo": "https://github.com/j-cardell/dms-desktop-chat",
+    "author": "j-cardell",
+    "description": "Bar button that drops down a chat with your coding agent, which already knows this desktop",
+    "dependencies": ["jq", "wl-clipboard"],
+    "compositors": ["hyprland"],
+    "distro": ["arch"],
+    "screenshot": "https://raw.githubusercontent.com/j-cardell/dms-desktop-chat/main/docs/approval.png"
+}
