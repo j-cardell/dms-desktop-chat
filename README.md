@@ -1,0 +1,64 @@
+# Desktop Chat
+
+A chat with your coding agent, one click away in the [Dux Shell](https://github.com/duxlabs-dev/dux-shell) (DMS) bar. It starts out knowing how your desktop is put together, so you can ask "what does Super+T do?" or "make the gaps bigger" without explaining your setup first.
+
+It's a front end for agents you already have installed and signed in to, such as Claude Code. It doesn't include a model or an API key.
+
+## What it does
+
+- **Knows your desktop.** Each chat starts with a short guide to DMS and your compositor, plus facts read from your computer: distro, terminal, config files and so on.
+- **Asks before changes.** When the agent requests permission, you see the exact command or edit with Allow and Deny buttons.
+- **Remembers.** Notes on what was changed, why, and what's unfinished carry over between chats and agents.
+- **Suggestions from your system.** An empty chat offers things that are true right now, like a failed service or an unused shortcut. These are local, read-only checks that use no tokens.
+- **Files and images.** Paste them, drop them on the chat, or hold them over the bar icon until it opens.
+- **Pin it.** Turn the drop-down into a window you can move. Password prompts come to the front.
+- **Continue elsewhere.** Move a chat to the agent's terminal or desktop app.
+
+## Agents
+
+Settings shows a switch for each supported agent it finds. Claude Code and Antigravity (`agy`) are on by default.
+
+| | Agents |
+|---|---|
+| Tested | Claude Code, Antigravity, Hermes |
+| Set up from their documentation, not tried yet | Codex, OpenCode, Copilot, Cursor, Grok, OpenClaw, Pi, Oh My Pi, Crush, Kimi, Qwen, DeepSeek, MiniMax, Muse, Kilo, Devin, Amp |
+
+Codex, Pi, MiniMax and Amp need a small adapter; the settings page says which. You can also add any command that speaks the [Agent Client Protocol](https://agentclientprotocol.com), or Claude Code with other options, as a custom provider.
+
+## Install
+
+You need DMS 2.2 or newer, `jq`, `wl-clipboard`, and at least one agent that you've signed in to from a terminal.
+
+Put this folder, or a link to it, in the DMS plugins folder under the name `desktopChat`:
+
+```sh
+ln -s "$PWD" ~/.config/dms/plugins/desktopChat
+```
+
+If your DMS uses `~/.config/DankMaterialShell`, use its `plugins` folder instead. Then run `dms restart`, turn on Desktop Chat in Settings → Plugins, and add it to your bar.
+
+It's new and has only been tested on Hyprland with an Arch-based system. The guide covers niri too, but that's untested. Update and leftover-package suggestions need `pacman`; without it they're skipped.
+
+## Before you use it
+
+- **Allowed actions run as you**, with your full user permissions. Read the card first.
+- **Agents set their own rules.** The chat can only show a card when the agent asks for one, and some run commands without asking.
+- **Agents can read your home folder without asking.** What they read goes to their provider.
+- **Chats and notes are plain text** in `~/.desktop-memory/`, until you delete them. Settings shows their size and can clear them. The agents also keep their own history.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `DesktopChat.qml` | Bar button, chat and pinned window |
+| `ChatService.qml` | Runs the agent and holds the conversation |
+| `chat.js`, `view.js` | Agent list and logic without a user interface |
+| `guide.md`, `facts.sh` | What the agent is told about the desktop |
+| `starters.sh` | The suggestions |
+| `~/.config/desktopChat/starters.sh` | Your own suggestions |
+
+Run the checks with `node check.js`. After changing anything but `DesktopChat.qml`, run `dms restart`.
+
+## License
+
+MIT. The logos in `icons/` come from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT, see `icons/LICENSE`) and are trademarks of their owners.
