@@ -83,15 +83,10 @@ Singleton {
             mode: "openFolder"
             showHiddenFiles: true
             startPath: root.readFolder || root.home
-            onAccepted: paths => {
-                root.folderError = Chat.readableFolder(paths[0], root.home) ? "" : "That covers your whole home folder. Choose a folder inside it.";
-                if (!root.folderError)
-                    PluginService.savePluginData("desktopChat", "folder", Chat.readableFolder(paths[0], root.home));
-            }
+            onAccepted: paths => PluginService.savePluginData("desktopChat", "folder", Chat.readableFolder(paths[0]))
             onDialogClosed: root.folderChosen()
         }
     }
-    property string folderError: ""
 
     function chooseFolder() {
         picker.active = true;
@@ -99,7 +94,7 @@ Singleton {
     }
 
     function _readFolder() {
-        const now = Chat.readableFolder(PluginService.loadPluginData("desktopChat", "folder", ""), home);
+        const now = Chat.readableFolder(PluginService.loadPluginData("desktopChat", "folder", ""));
         if (now === readFolder)
             return;
         readFolder = now;

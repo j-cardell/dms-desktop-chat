@@ -149,12 +149,10 @@ function handoffs(provider) {
     return out;
 }
 
-// The folder setting, or "" when it is unset or too broad: the home folder and everything above it.
-function readableFolder(path, home) {
-    const clean = String(path || "").replace(/^file:\/\//, "").replace(/\/+$/, "");
-    if (!clean.startsWith("/") || /\/\.{1,2}(\/|$)/.test(clean) || (home + "/").startsWith(clean + "/"))
-        return "";
-    return clean;
+// The folder setting without its trailing slash, or "" when it is unset.
+function readableFolder(path) {
+    const clean = String(path || "").replace(/^file:\/\//, "");
+    return clean.startsWith("/") ? clean.replace(/(.)\/+$/, "$1") : "";
 }
 
 // Windows that ask for a password: sudo helpers, keyrings, polkit agents and the shell's own.

@@ -28,14 +28,6 @@ PluginSettings {
             text: (ChatService.readFolder || "Not chosen yet. The chat stays off until you choose one.")
                 + "\n\nAgents can read everything in it without asking, and what they read goes to their provider. Outside it, they should ask first, but each agent applies its own rules."
         }
-        StyledText {
-            width: parent.width
-            visible: text !== ""
-            wrapMode: Text.WordWrap
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.error
-            text: ChatService.folderError
-        }
         DButton {
             text: ChatService.readFolder ? "Change folder" : "Choose a folder"
             iconName: "folder_open"

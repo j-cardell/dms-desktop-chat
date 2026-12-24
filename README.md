@@ -43,7 +43,7 @@ dms restart
 
 If your DMS uses `~/.config/DankMaterialShell`, use its `plugins` folder instead. The folder has to be named `desktopChat`.
 
-Then turn on Desktop Chat in Settings → Plugins and add it to your bar. The first time you open it, choose the folder agents may read. For help with your desktop, that's your compositor's settings, such as `~/.config/hypr`. Your whole home folder isn't accepted.
+Then turn on Desktop Chat in Settings → Plugins and add it to your bar. The first time you open it, choose the folder agents may read. For help with your desktop, that's your compositor's settings, such as `~/.config/hypr`. You can choose your whole home folder, but it usually holds saved logins and keys.
 
 To update, run `git pull` in that folder, then `dms restart`.
 

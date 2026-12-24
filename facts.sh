@@ -1,7 +1,8 @@
 #!/bin/bash
 # Describes this computer for the agents, so the guide does not have to assume anything.
 #   facts.sh [folder]    file names are only listed if they are in the folder the user chose
-readable=$1
+readable=${1:-/nowhere}
+readable=${readable%/}
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 have() { command -v "$1" >/dev/null 2>&1; }
 first() { for c; do have "$c" && { echo "$c"; return; }; done; }
@@ -17,7 +18,7 @@ done
 echo "- This chat's plugin folder: \`$(short "$(cd "$(dirname "$0")" && pwd)")\`"
 
 files() { # folder: its config files, without backups
-    case "$1/" in "${readable:-/nowhere}"/*) ;; *) echo "in \`$(short "$1")\`, which needs the user's OK to read"; return ;; esac
+    case "$1/" in "$readable"/*) ;; *) echo "in \`$(short "$1")\`, which needs the user's OK to read"; return ;; esac
     find "$1" -maxdepth 2 -type f \( -name '*.lua' -o -name '*.conf' -o -name '*.kdl' \) 2>/dev/null | sort | head -40 | while IFS= read -r f; do echo "\`$(short "$f")\`"; done | paste -sd, | sed 's/,/, /g'
 }
 

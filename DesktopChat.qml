@@ -578,14 +578,6 @@ PluginComponent {
                         height: Theme.spacingM
                     }
 
-                    StyledText {
-                        width: parent.width
-                        visible: !ChatService.readFolder && ChatService.folderError !== ""
-                        text: ChatService.folderError
-                        wrapMode: Text.WordWrap
-                        font.pixelSize: Theme.fontSizeMedium
-                        color: Theme.error
-                    }
                     DButton {
                         visible: !ChatService.readFolder
                         text: "Choose a folder"
